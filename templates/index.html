@@ -151,9 +151,7 @@ Findexor, businesses, companies, services, local businesses, business directory,
 </section>
 
 
-<!-- =====================================================
-     QUICK STATS
-====================================================== -->
+<!-- ===================================================== QUICK STATS ====================================================== -->
 
 <section class="border-b border-slate-200 bg-white">
 
@@ -184,9 +182,180 @@ Findexor, businesses, companies, services, local businesses, business directory,
 </section>
 
 
-<!-- =====================================================
-     CATEGORIES
-====================================================== -->
+<!-- ===================================================== SERVICES ====================================================== -->
+<section class="py-20 bg-[#fff] overflow-hidden">
+
+    <div class="max-w-7xl mx-auto px-4 lg:px-6">
+
+        <!-- Heading -->
+
+        <div class="text-center mb-12">
+
+            <span class="text-cyan-400 text-sm font-semibold uppercase tracking-[3px]">
+                Our Services
+            </span>
+
+            <h2 class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight mt-3">
+                Digital Solutions That Drive Growth
+            </h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl mx-auto">
+                From SEO to performance marketing, we help businesses
+                attract more customers and generate better ROI.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Auto Slider -->
+
+    <div class="service-slider">
+
+        <div class="service-track">
+
+            <!-- CARD 1 -->
+            <div class="service-card">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                <h3>SEO Optimization</h3>
+                <p>Improve rankings and organic traffic.</p>
+            </div>
+
+            <!-- CARD 2 -->
+            <div class="service-card">
+                <i class="fa-brands fa-google"></i>
+                <h3>Google Ads</h3>
+                <p>Generate high quality leads instantly.</p>
+            </div>
+
+            <!-- CARD 3 -->
+            <div class="service-card">
+                <i class="fa-solid fa-bullhorn"></i>
+                <h3>Meta Ads</h3>
+                <p>Reach targeted audiences effectively.</p>
+            </div>
+
+            <!-- CARD 4 -->
+            <div class="service-card">
+                <i class="fa-solid fa-share-nodes"></i>
+                <h3>Social Media</h3>
+                <p>Build engagement and brand awareness.</p>
+            </div>
+
+            <!-- CARD 5 -->
+            <div class="service-card">
+                <i class="fa-solid fa-code"></i>
+                <h3>Website Development</h3>
+                <p>Modern fast and responsive websites.</p>
+            </div>
+
+            <!-- CARD 6 -->
+            <div class="service-card">
+                <i class="fa-solid fa-users"></i>
+                <h3>Lead Generation</h3>
+                <p>Convert visitors into customers.</p>
+            </div>
+
+            <!-- Duplicate For Infinite Scroll -->
+
+            <div class="service-card">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                <h3>SEO Optimization</h3>
+                <p>Improve rankings and organic traffic.</p>
+            </div>
+
+            <div class="service-card">
+                <i class="fa-brands fa-google"></i>
+                <h3>Google Ads</h3>
+                <p>Generate high quality leads instantly.</p>
+            </div>
+
+            <div class="service-card">
+                <i class="fa-solid fa-bullhorn"></i>
+                <h3>Meta Ads</h3>
+                <p>Reach targeted audiences effectively.</p>
+            </div>
+
+            <div class="service-card">
+                <i class="fa-solid fa-share-nodes"></i>
+                <h3>Social Media</h3>
+                <p>Build engagement and brand awareness.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+       .service-slider {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .service-track {
+        display: flex;
+        gap: 24px;
+        width: max-content;
+        animation: scrollService 28s linear infinite;
+    }
+
+    .service-slider:hover .service-track {
+        animation-play-state: paused;
+    }
+
+    .service-card {
+        width: 320px;
+        padding: 30px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        transition: all 0.4s ease;
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        border-color: #2563eb;
+        box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.1), 0 10px 10px -5px rgba(37, 99, 235, 0.04);
+    }
+
+    .service-card i {
+        font-size: 34px;
+        margin-bottom: 18px;
+        color: #2563eb;
+    }
+
+    .service-card h3 {
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .service-card p {
+        color: #64748b;
+        margin-top: 10px;
+        line-height: 1.7;
+    }
+
+    @keyframes scrollService{
+
+        from{
+            transform:translateX(0);
+        }
+
+        to{
+            transform:translateX(-50%);
+        }
+
+    }
+
+</style>
+
+
+
+<!-- ===================================================== CATEGORIES ====================================================== -->
 
 <section class="bg-slate-50 py-16 lg:py-20">
 
@@ -570,6 +739,7 @@ Findexor, businesses, companies, services, local businesses, business directory,
     </div>
 
 </section>
+
 <!-- =====================================================
      WHY FINDEXOR
 ====================================================== -->
