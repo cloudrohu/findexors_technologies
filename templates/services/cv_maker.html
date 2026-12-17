@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV Maker</title>
+  <style>
+        :root { --accent: #1f4e79; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #eef0f3; color: #1a1d23; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #dde0e6; }
+        h1 { margin: 0 auto 0 0; font-size: 1.2rem; }
+        .toolbar label { display: flex; gap: 6px; align-items: center; }
+        button, input, select, textarea { font: inherit; color: inherit; border: 1px solid #cfd3da; border-radius: 6px; padding: 7px 10px; background: #fff; }
+        input[type=color] { padding: 2px; width: 40px; height: 34px; }
+        button { cursor: pointer; background: #1f4e79; border-color: #1f4e79; color: #fff; font-weight: 600; }
+        button.ghost { background: #fff; color: #1f4e79; }
+        :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+        main { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: start; }
+        fieldset { border: 1px solid #dde0e6; border-radius: 8px; background: #fff; margin: 0 0 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+        legend { font-weight: 700; padding: 0 4px; }
+        fieldset label { display: grid; gap: 3px; font-size: .85rem; color: #555d6b; }
+        fieldset input, textarea { width: 100%; }
+        textarea { resize: vertical; min-height: 70px; }
+        .entry { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px dashed #cfd3da; }
+        .remove { justify-self: end; background: none; border: 0; color: #b42318; padding: 0; }
+
+        /* A4 sheet */
+        #cv { background: #fff; width: 100%; max-width: 794px; min-height: 1123px; margin: auto; padding: 52px 56px; box-shadow: 0 4px 24px #0002; overflow-wrap: anywhere; }
+        #cv h2 { margin: 0; font-size: 2rem; line-height: 1.2; color: var(--accent); }
+        #cv .role { margin: 2px 0 6px; font-size: 1.05rem; }
+        #cv .contact { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .85rem; color: #555d6b; }
+        #cv .head { padding-bottom: 14px; border-bottom: 2px solid var(--accent); }
+        #cv h3 { margin: 20px 0 8px; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+        #cv p { margin: 0; white-space: pre-line; }
+        #cv .item { margin-bottom: 12px; break-inside: avoid; }
+        #cv .line { display: flex; justify-content: space-between; gap: 12px; }
+        #cv .line span { color: #555d6b; font-size: .85rem; white-space: nowrap; }
+        #cv ul { margin: 4px 0 0; padding-left: 18px; }
+        #cv.modern .head { background: var(--accent); border: 0; margin: -52px -56px 0; padding: 40px 56px; color: #fff; }
+        #cv.modern .head h2, #cv.modern .head .contact { color: #fff; }
+
+        @media (max-width: 850px) {
+        main { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+        #cv { min-height: 0; padding: 28px 22px; }
+        #cv.modern .head { margin: -28px -22px 0; padding: 28px 22px; }
+        }
+        @media print {
+        @page { size: A4; margin: 14mm; }
+        body { background: #fff; }
+        .toolbar, #form { display: none; }
+        main { display: block; padding: 0; }
+        #cv, #cv.modern { box-shadow: none; max-width: none; min-height: 0; padding: 0; }
+        #cv.modern .head { margin: 0; padding: 24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <h1>CV Maker</h1>
+    <label>Accent <input type="color" id="accent" value="#1f4e79"></label>
+    <label>Style <select id="layout"><option value="classic">Classic</option><option value="modern">Modern</option></select></label>
+    <button type="button" id="sample" class="ghost">Load example</button>
+    <button type="button" id="clear" class="ghost">Clear</button>
+    <button type="button" id="print">Save as PDF</button>
+  </header>
+  <main>
+    <form id="form" autocomplete="on"></form>
+    <div class="stage"><article id="cv" aria-label="CV preview"></article></div>
+  </main>
+  <script>
+    const KEY = "cvMaker.v1";
+    const PERSONAL = [["name", "Full name"], ["title", "Job title"], ["email", "Email"], ["phone", "Phone"], ["location", "Location"], ["link", "Website or LinkedIn"]];
+    // Sections that can hold several entries: [key, label, fields]
+    const LISTS = [
+    ["experience", "Experience", [["heading", "Job title"], ["sub", "Company"], ["dates", "Dates"], ["details", "Achievements (one per line)", true]]],
+    ["education", "Education", [["heading", "Degree"], ["sub", "Institution"], ["dates", "Dates"], ["details", "Details (one per line)", true]]],
+    ["projects", "Projects", [["heading", "Project name"], ["sub", "Tools used"], ["dates", "Dates"], ["details", "Description (one per line)", true]]]
+    ];
+    const empty = () => ({ accent: "#1f4e79", layout: "classic", summary: "", skills: "", experience: [{}], education: [{}], projects: [] });
+
+    const $ = id => document.getElementById(id);
+    function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text; // textContent keeps typed HTML harmless
+    if (className) node.className = className;
+    return node;
+    }
+
+    let data = empty();
+    try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved) data = { ...data, ...saved };
+    } catch { /* start with a blank CV */ }
+
+    function changed() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* keep in memory */ }
+    renderPreview();
+    }
+
+    function field(target, key, label, multiline) {
+    const wrap = el("label", label);
+    const input = el(multiline ? "textarea" : "input");
+    input.value = target[key] || "";
+    input.oninput = () => { target[key] = input.value; changed(); };
+    wrap.append(input);
+    return wrap;
+    }
+
+    function group(title, ...children) {
+    const set = el("fieldset");
+    set.append(el("legend", title), ...children);
+    return set;
+    }
+
+    function button(text, className, onclick) {
+    const b = el("button", text, className);
+    b.type = "button";
+    b.onclick = onclick;
+    return b;
+    }
+
+    function renderForm() {
+    const lists = LISTS.map(([key, title, fields]) => group(title,
+        ...data[key].map((item, i) => {
+        const box = el("div", "", "entry");
+        box.append(...fields.map(([k, label, multi]) => field(item, k, label, multi)),
+            button("Remove", "remove", () => { data[key].splice(i, 1); renderForm(); changed(); }));
+        return box;
+        }),
+        button(`Add ${title.toLowerCase()}`, "ghost", () => { data[key].push({}); renderForm(); changed(); })));
+
+    $("form").replaceChildren(
+        group("Personal details", ...PERSONAL.map(([k, label]) => field(data, k, label))),
+        group("Profile", field(data, "summary", "Short summary", true)),
+        ...lists,
+        group("Skills", field(data, "skills", "Separate with commas", true)));
+    $("accent").value = data.accent;
+    $("layout").value = data.layout;
+    }
+
+    function renderPreview() {
+    const cv = $("cv");
+    cv.className = data.layout;
+    document.documentElement.style.setProperty("--accent", data.accent);
+
+    const head = el("div", "", "head");
+    const contact = el("div", "", "contact");
+    contact.append(...["email", "phone", "location", "link"].filter(k => data[k]).map(k => el("span", data[k])));
+    head.append(el("h2", data.name || "Your Name"), el("p", data.title || "Your job title", "role"), contact);
+    cv.replaceChildren(head);
+
+    if (data.summary) cv.append(el("h3", "Profile"), el("p", data.summary));
+
+    for (const [key, title] of LISTS) {
+        const items = data[key].filter(item => Object.values(item).some(v => v.trim()));
+        if (!items.length) continue;
+        cv.append(el("h3", title));
+        for (const item of items) {
+        const block = el("div", "", "item");
+        const line = el("div", "", "line");
+        line.append(el("strong", item.heading), el("span", item.dates));
+        block.append(line, el("p", item.sub));
+        const points = (item.details || "").split("\n").filter(p => p.trim());
+        if (points.length) {
+            const ul = el("ul");
+            ul.append(...points.map(p => el("li", p.trim())));
+            block.append(ul);
+        }
+        cv.append(block);
+        }
+    }
+
+    const skills = data.skills.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+    if (skills.length) cv.append(el("h3", "Skills"), el("p", skills.join("  •  ")));
+    }
+
+    $("accent").oninput = () => { data.accent = $("accent").value; changed(); };
+    $("layout").onchange = () => { data.layout = $("layout").value; changed(); };
+
+    $("print").onclick = () => {
+    const oldTitle = document.title;
+    document.title = `${data.name || "My"} CV`; // becomes the suggested PDF file name
+    window.print();
+    document.title = oldTitle;
+    };
+
+    // A second click within 4 seconds confirms replacing what you typed
+    let armed;
+    function confirmClick(btn, action) {
+    const label = btn.textContent;
+    btn.onclick = () => {
+        const hasText = data.name || data.summary || data.skills;
+        if (hasText && armed !== btn) {
+        armed = btn;
+        btn.textContent = "Click again to confirm";
+        setTimeout(() => { btn.textContent = label; armed = null; }, 4000);
+        return;
+        }
+        armed = null;
+        btn.textContent = label;
+        action();
+        renderForm();
+        changed();
+    };
+    }
+
+    confirmClick($("clear"), () => { data = empty(); });
+    confirmClick($("sample"), () => {
+    data = {
+        ...empty(), accent: data.accent, layout: data.layout,
+        name: "Alex Morgan", title: "Front-End Developer", email: "alex@example.com", phone: "+1 555 0100", location: "Austin, TX", link: "example.com/alex",
+        summary: "Front-end developer with four years of experience building fast, accessible web applications.",
+        experience: [{ heading: "Front-End Developer", sub: "Northwind Labs", dates: "2023 – Present", details: "Rebuilt the customer dashboard, cutting load time by 40%\nIntroduced a shared component library used by three teams" },
+                    { heading: "Junior Web Developer", sub: "Bright Studio", dates: "2022 – 2023", details: "Delivered responsive websites for 12 clients" }],
+        education: [{ heading: "B.S. in Computer Science", sub: "State University", dates: "2018 – 2022" }],
+        projects: [{ heading: "Expense Tracker", sub: "HTML, CSS, JavaScript", details: "Budget tracking app with category reports" }],
+        skills: "HTML, CSS, JavaScript, React, Git, Accessibility"
+    };
+    });
+
+    renderForm();
+    renderPreview();
+
+  </script>
+</body>
+</html>

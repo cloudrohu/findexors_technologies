@@ -1,0 +1,215 @@
+{% load static %}   
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <a href="/" class="logo-link" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+  <img src="{% static 'main/images/logo.png' %}" alt="" style="height: 40px;" />
+</a>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <title>QR Code Generator</title>
+  <link rel="stylesheet" href="{% static '' %}main/css/qr-style.css">
+  <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Qr-Generator</li>
+  </ol>
+</nav>
+
+<style>
+     body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+    input[type="text"] {
+      width: 300px;
+      max-width: 90vw;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      outline: none;
+      transition: border-color 0.3s;
+      margin-bottom: 1rem;
+    }
+    input[type="text"]:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 5px rgba(74,144,226,0.5);
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      margin: 0 0.5rem 1.5rem 0;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:disabled {
+      background: #a1c0f7;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background: #357ABD;
+    }
+    #qrcode {
+      background: white;
+      padding: 1rem;
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      width: fit-content;
+      height: fit-content;
+      margin-top: 1rem;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+    @media (max-width: 400px) {
+      input[type="text"] {
+        width: 100%;
+      }
+      button {
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+    }
+</style>
+</head>
+<body>
+
+
+  <h1>QR Code Generator</h1>
+  <input id="text" type="text" placeholder="Enter URL or text here" />
+  <div>
+    <button id="generateBtn">Generate QR</button>
+  </div>
+  <div id="qrcode"></div>
+  <br>
+    <button id="downloadBtn" disabled>Download QR</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script src="{% static '' %}main/js/qr-script.js"></script>
+
+
+  <script>  
+    const input = document.getElementById('text');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const qrcodeDiv = document.getElementById('qrcode');
+
+    const logoPath = 'https://cloudrohu.com/static/main/images/logo.png';
+
+    let canvas;
+
+    generateBtn.addEventListener('click', () => {
+    const value = input.value.trim();
+    if (!value) {
+        alert('Please enter a URL or text to generate QR code');
+        return;
+    }
+
+    qrcodeDiv.innerHTML = '';  // Purana QR hatao
+    canvas = document.createElement('canvas');
+    canvas.width = 280;
+    canvas.height = 280;
+    qrcodeDiv.appendChild(canvas);
+
+    QRCode.toCanvas(canvas, value, {
+        errorCorrectionLevel: 'H',
+        width: 280,
+        margin: 1,
+        color: {
+        dark: '#000000',
+        light: '#ffffff'
+        }
+    }, error => {
+        if (error) {
+        alert('Failed to generate QR code: ' + error);
+        return;
+        }
+        addLogoToCanvas();
+        downloadBtn.disabled = false;
+    });
+    });
+
+    function addLogoToCanvas() {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.src = logoPath;
+    img.crossOrigin = "anonymous";  // Canvas pe image draw ke liye zaroori
+    img.onload = () => {
+        const size = canvas.width * 0.3; // Logo size = 30% of QR canvas
+        const x = (canvas.width - size) / 2;
+        const y = (canvas.height - size) / 2;
+
+        // White rounded square background for logo
+        const radius = 50;
+        ctx.fillStyle = 'white';
+        roundRect(ctx, x - 1, y - 1, size + 1, size + 1, radius);
+        ctx.fill();
+
+        // Logo draw karo
+        ctx.drawImage(img, x, y, size, size);
+    };
+    img.onerror = () => {
+        alert('Error loading logo image from ' + logoPath);
+    };
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    }
+
+    downloadBtn.addEventListener('click', () => {
+    if (!canvas) return;
+
+    let fileName = input.value.trim();
+    if (!fileName) {
+        fileName = 'qr-code';
+    } else {
+        // Special characters aur spaces ko underscore me badal do
+        fileName = fileName.replace(/[^a-zA-Z0-9-_]/g, '_');
+    }
+
+    const link = document.createElement('a');
+    link.download = fileName + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    });
+  </script>
+</body>
+</html>
+
+
+

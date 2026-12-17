@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notepad Pro</title>
+  <style>
+   :root { --bg: #fff; --side: #f4f5f7; --ink: #16191f; --muted: #606878; --line: #dfe2e8; --accent: #2454c6; --danger: #b3261e; }
+    :root[data-theme="dark"] { --bg: #14161b; --side: #1b1e25; --ink: #e8eaf0; --muted: #98a0b0; --line: #2d313b; --accent: #7aa2ff; --danger: #ff8a80; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr); background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+    button, input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+    button { cursor: pointer; white-space: nowrap; }
+    button:hover { border-color: var(--accent); }
+    .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+    .danger { color: var(--danger); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    aside { background: var(--side); border-right: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    #list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+    #list button { width: 100%; text-align: left; border-color: transparent; background: none; display: block; }
+    #list button[aria-current="true"] { background: var(--bg); border-color: var(--accent); }
+    #list strong, #list small { display: block; overflow: hidden; text-overflow: ellipsis; }
+    #list small { color: var(--muted); }
+    main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .top { display: flex; gap: 8px; padding: 12px 16px; }
+    #title { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; border-color: transparent; }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0 16px 10px; }
+    .group { display: flex; flex-wrap: wrap; gap: 6px; }
+    #replaceForm { padding: 0 16px 12px; border-bottom: 1px solid var(--line); }
+    #editor { flex: 1; min-height: 200px; resize: none; border: 0; outline: 0; padding: 20px 24px; background: var(--bg); color: var(--ink); font: 16px/1.7 system-ui, "Segoe UI", sans-serif; }
+    footer { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--muted); }
+    #status { margin-left: auto; }
+    #printArea { display: none; }
+
+    @media (max-width: 700px) {
+      html, body { height: auto; }
+      body { display: block; }
+      aside { border: 0; border-bottom: 1px solid var(--line); }
+      #list { max-height: 180px; }
+      #editor { min-height: 55vh; }
+    }
+    @media print {
+      body { display: block; background: #fff; color: #000; }
+      aside, .top, .tools, #replaceForm, #editor, footer { display: none !important; }
+      #printArea { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 12pt/1.6 system-ui, sans-serif; }
+    }
+
+
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Notepad Pro</h1>
+    <button type="button" id="new" class="primary">New note</button>
+    <input type="search" id="search" placeholder="Search notes" aria-label="Search notes">
+    <ul id="list"></ul>
+    <div class="group">
+      <button type="button" id="backup">Back up all</button>
+      <button type="button" id="restore">Restore</button>
+      <input type="file" id="restoreFile" accept=".json" hidden>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <input type="text" id="title" placeholder="Untitled note" aria-label="Note title">
+      <button type="button" id="pin">Pin</button>
+      <button type="button" id="delete" class="danger">Delete</button>
+    </div>
+    <div class="tools" role="toolbar" aria-label="Note tools">
+      <div class="group">
+        <button type="button" data-tool="upper">UPPER</button>
+        <button type="button" data-tool="lower">lower</button>
+        <button type="button" data-tool="title">Title Case</button>
+      </div>
+      <div class="group">
+        <button type="button" data-tool="bullets">Bullets</button>
+        <button type="button" data-tool="sort">Sort lines</button>
+        <button type="button" data-tool="dedupe">Remove duplicates</button>
+        <button type="button" data-tool="trim">Trim spaces</button>
+        <button type="button" data-tool="date">Insert date</button>
+      </div>
+      <div class="group">
+        <button type="button" id="copy">Copy</button>
+        <button type="button" id="import">Open file</button>
+        <input type="file" id="importFile" accept=".txt,.md,text/plain" hidden>
+        <button type="button" id="export">Download .txt</button>
+        <button type="button" id="print">Print</button>
+      </div>
+      <div class="group">
+        <button type="button" id="smaller" aria-label="Smaller text">A−</button>
+        <button type="button" id="bigger" aria-label="Larger text">A+</button>
+        <button type="button" id="theme">Dark mode</button>
+      </div>
+    </div>
+    <form id="replaceForm" class="group">
+      <input type="text" id="find" placeholder="Find" aria-label="Find">
+      <input type="text" id="replace" placeholder="Replace with" aria-label="Replace with">
+      <button>Replace all</button>
+    </form>
+    <textarea id="editor" placeholder="Start typing…" aria-label="Note text"></textarea>
+    <pre id="printArea"></pre>
+    <footer>
+      <span id="stats"></span>
+      <span id="status" role="status"></span>
+      <button type="button" id="undo" hidden></button>
+    </footer>
+  </main>
+
+  <script>
+    const KEY = "notepadPro.v1";
+    const $ = id => document.getElementById(id);
+    const newNote = (title = "", body = "") => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), title, body, pinned: false, updated: Date.now() });
+
+    let state = { notes: [], current: null, size: 16, theme: "light" };
+    let storageOk = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Array.isArray(saved.notes)) state = { ...state, ...saved };
+    } catch {
+      storageOk = false;
+    }
+    if (!state.notes.length) state.notes = [newNote()];
+
+    const note = () => state.notes.find(n => n.id === state.current) || state.notes[0];
+
+    // Saves on every change, so closing the tab loses nothing
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        $("status").textContent = "Saved " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      } catch {
+        $("status").textContent = "Not saved: browser storage is full or blocked. Download a copy.";
+      }
+    }
+
+    function renderList() {
+      const query = $("search").value.toLowerCase();
+      const shown = state.notes
+        .filter(n => (n.title + "\n" + n.body).toLowerCase().includes(query))
+        .sort((a, b) => b.pinned - a.pinned || b.updated - a.updated);
+      $("list").replaceChildren(...shown.map(n => {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        const title = document.createElement("strong");
+        const info = document.createElement("small");
+        button.type = "button";
+        button.setAttribute("aria-current", n.id === note().id);
+        title.textContent = (n.pinned ? "📌 " : "") + (n.title || "Untitled note");
+        info.textContent = new Date(n.updated).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + (n.body.slice(0, 40) || "Empty");
+        button.append(title, info);
+        button.onclick = () => { state.current = n.id; open(); save(); };
+        li.append(button);
+        return li;
+      }));
+      if (!shown.length) $("list").textContent = "No matching notes.";
+    }
+
+    function renderStats() {
+      const text = $("editor").value;
+      const words = (text.match(/\S+/g) || []).length;
+      $("stats").textContent = `${words} words · ${text.length} characters · ${text ? text.split("\n").length : 0} lines · ${Math.ceil(words / 200)} min read`;
+    }
+
+    function open() {
+      state.current = note().id;
+      $("title").value = note().title;
+      $("editor").value = note().body;
+      $("pin").textContent = note().pinned ? "Unpin" : "Pin";
+      renderList();
+      renderStats();
+    }
+
+    function changed() {
+      Object.assign(note(), { title: $("title").value, body: $("editor").value, updated: Date.now() });
+      save();
+      renderList();
+      renderStats();
+    }
+
+    function add(n) {
+      state.notes.push(n);
+      state.current = n.id;
+      $("search").value = "";
+      open();
+      save();
+    }
+
+    /* Text tools work on the selection, or on the whole note if nothing is selected.
+      insertText keeps Ctrl+Z working. */
+    function edit(transform) {
+      const box = $("editor");
+      if (box.selectionStart === box.selectionEnd) box.select();
+      else box.focus();
+      const result = transform(box.value.slice(box.selectionStart, box.selectionEnd));
+      if (!document.execCommand(result ? "insertText" : "delete", false, result)) {
+        box.setRangeText(result, box.selectionStart, box.selectionEnd, "end");
+      }
+      changed();
+    }
+
+    const lines = fn => text => fn(text.split("\n")).join("\n");
+    const tools = {
+      upper: t => t.toUpperCase(),
+      lower: t => t.toLowerCase(),
+      title: t => t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, space, letter) => space + letter.toUpperCase()),
+      bullets: lines(a => a.map(l => !l.trim() || l.startsWith("• ") ? l : "• " + l)),
+      sort: lines(a => a.sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))),
+      dedupe: lines(a => [...new Set(a)]),
+      trim: lines(a => a.map(l => l.trim().replace(/[ \t]+/g, " ")))
+    };
+
+    document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
+      if (b.dataset.tool === "date") {
+        $("editor").focus();
+        const stamp = new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+        if (!document.execCommand("insertText", false, stamp)) $("editor").setRangeText(stamp, $("editor").selectionStart, $("editor").selectionEnd, "end");
+        changed();
+      } else if ($("editor").value) edit(tools[b.dataset.tool]);
+    });
+
+    $("replaceForm").onsubmit = e => {
+      e.preventDefault();
+      const find = $("find").value;
+      if (!find) return;
+      const parts = $("editor").value.split(find);
+      const count = parts.length - 1;
+      if (count) {
+        $("editor").select();
+        edit(() => parts.join($("replace").value));
+      }
+      $("status").textContent = `Replaced ${count} match${count === 1 ? "" : "es"}`;
+    };
+
+    $("title").oninput = $("editor").oninput = changed;
+    $("search").oninput = renderList;
+    $("new").onclick = () => { add(newNote()); $("title").focus(); };
+    $("pin").onclick = () => { note().pinned = !note().pinned; save(); open(); };
+
+    let deleted = [];
+    function showUndo() {
+      $("undo").hidden = !deleted.length;
+      $("undo").textContent = `Undo delete (${deleted.length})`;
+    }
+    $("delete").onclick = () => {
+      const gone = note();
+      deleted.push(gone);
+      state.notes = state.notes.filter(n => n !== gone);
+      if (!state.notes.length) state.notes = [newNote()];
+      state.current = null;
+      open(); save(); showUndo();
+    };
+    $("undo").onclick = () => { add(deleted.pop()); showUndo(); };
+
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("editor").value);
+        $("status").textContent = "Copied";
+      } catch {
+        $("editor").select();
+        $("status").textContent = "Press Ctrl+C to copy";
+      }
+    };
+
+    function download(name, text, type) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type }));
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    const safeName = s => (s || "note").replace(/[\\/:*?"<>|]/g, "-");
+    $("export").onclick = () => download(safeName(note().title) + ".txt", note().body, "text/plain");
+    $("backup").onclick = () => download("notepad-backup.json", JSON.stringify(state.notes, null, 2), "application/json");
+
+    $("import").onclick = () => $("importFile").click();
+    $("importFile").onchange = async e => {
+      const file = e.target.files[0];
+      if (file) add(newNote(file.name.replace(/\.[^.]+$/, ""), await file.text()));
+      e.target.value = "";
+    };
+
+    $("restore").onclick = () => $("restoreFile").click();
+    $("restoreFile").onchange = async e => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const notes = JSON.parse(await file.text());
+        const valid = notes.filter(n => typeof n.title === "string" && typeof n.body === "string");
+        if (!valid.length) throw new Error("no notes");
+        // Restored notes are added alongside existing ones; nothing is overwritten
+        state.notes.push(...valid.map(n => ({ ...newNote(n.title, n.body), pinned: !!n.pinned, updated: Number(n.updated) || Date.now() })));
+        save(); renderList();
+        $("status").textContent = `Restored ${valid.length} notes`;
+      } catch {
+        $("status").textContent = "That file is not a Notepad Pro backup.";
+      }
+    };
+
+    $("print").onclick = () => window.print();
+    window.onbeforeprint = () => $("printArea").textContent = (note().title ? note().title + "\n\n" : "") + note().body;
+
+    function look() {
+      document.documentElement.dataset.theme = state.theme;
+      $("theme").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+      $("editor").style.fontSize = state.size + "px";
+    }
+    $("theme").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; look(); save(); };
+    $("bigger").onclick = () => { state.size = Math.min(state.size + 2, 30); look(); save(); };
+    $("smaller").onclick = () => { state.size = Math.max(state.size - 2, 12); look(); save(); };
+
+    look();
+    open();
+    if (!storageOk) $("status").textContent = "Saving is unavailable in this browser.";
+
+
+  </script>
+
+</body>
+</html>
