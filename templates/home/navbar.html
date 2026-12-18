@@ -5,16 +5,17 @@
         mobileMenu: false,
         exploreMenu: false,
         categoryMenu: false,
+        servicesMenu: false,
         accountMenu: false
     }"
+
     @keydown.escape.window="
         mobileMenu = false;
         exploreMenu = false;
         categoryMenu = false;
+        servicesMenu = false;
         accountMenu = false;
-    "
-    class="sticky top-0 z-[1000] w-full border-b border-slate-200 bg-white"
->
+    " class="sticky top-0 z-[1000] w-full border-b border-slate-200 bg-white">
   
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -190,45 +191,27 @@
 
                         <div class="grid grid-cols-2 gap-1">
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Restaurants
                             </a>
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Healthcare
                             </a>
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Real Estate
                             </a>
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Education
                             </a>
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Shopping
                             </a>
 
-                            <a
-                                href="#"
-                                class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                            >
+                            <a href="#" class="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600"                       >
                                 Automotive
                             </a>
 
@@ -398,14 +381,11 @@
 
         <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6">
 
-
             <!-- Mobile Search -->
 
             <div class="relative mb-4">
 
-                <i
-                    class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400"
-                ></i>
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
 
                 <input
                     type="search"
@@ -415,18 +395,13 @@
 
             </div>
 
-
             <!-- Mobile Navigation -->
 
             <nav class="space-y-1">
 
-
                 <!-- Home -->
 
-                <a
-                    href="{% url 'core:home' %}"
-                    class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                >
+                <a href="{% url 'core:home' %}" class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600">
 
                     <i class="fa-solid fa-house w-5 text-center text-slate-400"></i>
 
@@ -434,135 +409,59 @@
 
                 </a>
 
-
                 <!-- Explore -->
 
-                <button
-                    type="button"
-                    @click="exploreMenu = !exploreMenu"
-                    class="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
+                <button type="button" @click="exploreMenu = !exploreMenu" class="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
 
                     <span class="flex items-center gap-3">
-
                         <i class="fa-solid fa-compass w-5 text-center text-slate-400"></i>
-
                         Explore
-
                     </span>
 
-                    <i
-                        class="fa-solid fa-chevron-down text-xs transition-transform"
-                        :class="exploreMenu ? 'rotate-180' : ''"
-                    ></i>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="exploreMenu ? 'rotate-180' : ''"></i>
 
                 </button>
 
+                <div x-show="exploreMenu" x-transition class="ml-8 space-y-1 border-l border-slate-200 pl-3">
 
-                <div
-                    x-show="exploreMenu"
-                    x-transition
-                    class="ml-8 space-y-1 border-l border-slate-200 pl-3"
-                >
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Businesses</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Businesses
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Services</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Services
-                    </a>
-
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Companies
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Companies</a>
 
                 </div>
-
 
                 <!-- Categories -->
 
-                <button
-                    type="button"
-                    @click="categoryMenu = !categoryMenu"
-                    class="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
+                <button type="button" @click="categoryMenu = !categoryMenu" class="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
 
                     <span class="flex items-center gap-3">
-
                         <i class="fa-solid fa-layer-group w-5 text-center text-slate-400"></i>
-
                         Categories
-
                     </span>
 
-                    <i
-                        class="fa-solid fa-chevron-down text-xs transition-transform"
-                        :class="categoryMenu ? 'rotate-180' : ''"
-                    ></i>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="categoryMenu ? 'rotate-180' : ''"></i>
 
                 </button>
 
+                <div x-show="categoryMenu" x-transition class="ml-8 space-y-1 border-l border-slate-200 pl-3">
 
-                <div
-                    x-show="categoryMenu"
-                    x-transition
-                    class="ml-8 space-y-1 border-l border-slate-200 pl-3"
-                >
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Restaurants</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Restaurants
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Healthcare</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Healthcare
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Real Estate</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Real Estate
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">Education</a>
 
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                    >
-                        Education
-                    </a>
-
-                    <a
-                        href="#"
-                        class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
-                    >
-                        View All Categories
-                    </a>
+                    <a href="#" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50">View All Categories</a>
 
                 </div>
 
-
                 <!-- Businesses -->
 
-                <a
-                    href="#"
-                    class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                >
+                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600">
 
                     <i class="fa-solid fa-building w-5 text-center text-slate-400"></i>
 
@@ -570,13 +469,9 @@
 
                 </a>
 
-
                 <!-- Companies -->
 
-                <a
-                    href="#"
-                    class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                >
+                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600">
 
                     <i class="fa-solid fa-city w-5 text-center text-slate-400"></i>
 
@@ -584,13 +479,9 @@
 
                 </a>
 
-
                 <!-- Blog -->
 
-                <a
-                    href="#"
-                    class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600"
-                >
+                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600">
 
                     <i class="fa-solid fa-newspaper w-5 text-center text-slate-400"></i>
 
@@ -598,22 +489,54 @@
 
                 </a>
 
-            </nav>
+                <!-- Our Services -->
 
+                <button type="button" @click="servicesMenu = !servicesMenu" class="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-toolbox w-5 text-center text-slate-400"></i>
+                        Our Services
+                    </span>
+
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300" :class="servicesMenu ? 'rotate-180' : ''"></i>
+
+                </button>
+
+                <div x-show="servicesMenu" x-transition class="ml-8 space-y-1 border-l border-slate-200 pl-3">
+
+                    <a href="{% url 'core:qr_generator' %}" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">
+                        QR Generator
+                    </a>
+
+                    <a href="{% url 'core:color_code' %}" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">
+                        Color Code
+                    </a>
+
+                    <a href="{% url 'core:calculator' %}" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">
+                        Calculator
+                    </a>
+
+                    <a href="{% url 'core:cv_maker' %}" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">
+                        CV Maker
+                    </a>
+
+                    <a href="{% url 'core:note_pad' %}" class="block rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-blue-600">
+                        Note Pad
+                    </a>
+
+                </div>
+
+            </nav>
 
             <!-- Divider -->
 
             <div class="my-5 border-t border-slate-200"></div>
 
-
             <!-- Account -->
 
             <div class="grid grid-cols-2 gap-3">
 
-                <a
-                    href="{% url 'dashboard_login' %}"
-                    class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
+                <a href="{% url 'dashboard_login' %}" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
 
                     <i class="fa-regular fa-user"></i>
 
@@ -621,11 +544,7 @@
 
                 </a>
 
-
-                <a
-                    href="#"
-                    class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-                >
+                <a href="#" class="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
 
                     <i class="fa-solid fa-plus text-xs"></i>
 
@@ -638,4 +557,6 @@
         </div>
 
     </div>
+
+
 </header>
