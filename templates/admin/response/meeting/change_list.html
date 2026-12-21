@@ -1,0 +1,60 @@
+{% extends "admin/change_list.html" %}
+{% load admin_urls %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+#changelist .results{border:0;background:transparent}.crm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:18px;width:100%;margin-top:18px}.crm-card{background:#fff;border:1px solid #e5e7eb;border-radius:15px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.055);display:flex;flex-direction:column;transition:.2s}.crm-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,0,0,.1)}.crm-head{display:flex;gap:13px;padding:17px;border-bottom:1px solid #eef2f7}.crm-icon{width:48px;height:48px;min-width:48px;border-radius:12px;background:#eff6ff;display:grid;place-items:center;font-size:23px}.crm-main{min-width:0;flex:1}.crm-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}.crm-badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;background:#f1f5f9;color:#475569}.crm-id{background:#dbeafe;color:#1d4ed8}.crm-new{background:#dbeafe;color:#1d4ed8}.crm-re{background:#fef3c7;color:#92400e}.crm-cancel{background:#fee2e2;color:#991b1b}.crm-done{background:#dcfce7;color:#166534}.crm-source{background:#ede9fe;color:#6d28d9}.crm-title{font-size:16px;font-weight:800;color:#111827;line-height:1.35;overflow-wrap:anywhere}.crm-title a{color:inherit;text-decoration:none}.crm-title a:hover{color:#2563eb}.crm-sub{font-size:11px;color:#64748b;margin-top:4px;font-weight:600}.crm-section{padding:14px 17px;border-bottom:1px solid #eef2f7}.crm-section-title{font-size:12px;font-weight:800;color:#111827;margin-bottom:8px}.crm-row{font-size:12px;color:#475569;line-height:1.65;margin-top:4px;overflow-wrap:anywhere}.crm-row strong{color:#111827}.crm-row a{color:inherit;text-decoration:none}.crm-row a:hover{color:#2563eb;text-decoration:underline}.crm-note{background:#f8fafc;border:1px solid #e5e7eb;border-radius:9px;padding:10px 11px;font-size:11px;color:#475569;line-height:1.6;white-space:pre-wrap}.crm-actions{margin-top:auto;padding:12px 17px;display:flex;gap:8px;flex-wrap:wrap}.crm-actions a{flex:1;min-width:95px;text-align:center;padding:8px 10px;border-radius:999px;color:#fff!important;text-decoration:none!important;font-size:11px;font-weight:800}.crm-call{background:#16a34a}.crm-wa{background:#25d366}.crm-edit{background:#111827}.crm-empty{grid-column:1/-1;text-align:center;padding:42px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;color:#64748b}@media(max-width:650px){.crm-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block result_list %}
+<div class="crm-grid">
+{% for obj in cl.result_list %}
+<article class="crm-card" id="meeting-{{ obj.pk }}">
+  <header class="crm-head">
+    <div class="crm-icon">🤝</div>
+    <div class="crm-main">
+      <div class="crm-badges">
+        <span class="crm-badge crm-id">{{ obj.meeting_no|default:obj.pk }}</span>
+        {% if obj.status == 'New Meeting' %}<span class="crm-badge crm-new">{{ obj.get_status_display }}</span>
+        {% elif obj.status == 'Re Meeting' %}<span class="crm-badge crm-re">{{ obj.get_status_display }}</span>
+        {% elif obj.status == 'Cancelled' %}<span class="crm-badge crm-cancel">{{ obj.get_status_display }}</span>
+        {% elif obj.status == 'Deal Done' %}<span class="crm-badge crm-done">{{ obj.get_status_display }}</span>
+        {% else %}<span class="crm-badge">{{ obj.get_status_display|default:obj.status }}</span>{% endif %}
+        {% if obj.response.lead_source %}<span class="crm-badge crm-source">{{ obj.response.get_lead_source_display }}</span>{% endif %}
+      </div>
+      <div class="crm-title"><a href="{% url opts|admin_urlname:'change' obj.pk %}">{{ obj.response.contact_persone|default:'Unknown Contact' }}</a></div>
+      <div class="crm-sub">{{ obj.response.business_name|default:'Business name not provided' }}</div>
+    </div>
+  </header>
+  <section class="crm-section">
+    <div class="crm-section-title">📋 Meeting Details</div>
+    <div class="crm-row">🗓️ <strong>Meeting Date:</strong> {{ obj.meeting_date|date:'D, d M Y · h:i A'|default:'Not scheduled' }}</div>
+    <div class="crm-row">🆔 <strong>Response ID:</strong> {{ obj.response.response_no }}</div>
+    <div class="crm-row">📌 <strong>Response Status:</strong> {{ obj.response.get_status_display|default:obj.response.status }}</div>
+    <div class="crm-row">👤 <strong>Assigned To:</strong> {{ obj.assigned_to|default:'Not assigned' }}</div>
+  </section>
+  <section class="crm-section">
+    <div class="crm-section-title">📞 Contact Information</div>
+    <div class="crm-row">☎️ <strong>Mobile:</strong> {% if obj.response.contact_no %}<a href="tel:+91{{ obj.response.contact_no }}">+91 {{ obj.response.contact_no }}</a>{% else %}-{% endif %}</div>
+    {% if obj.response.contact_no %}<div class="crm-row">💬 <strong>WhatsApp:</strong> <a href="https://wa.me/91{{ obj.response.contact_no }}" target="_blank" rel="noopener">Open WhatsApp</a></div>{% endif %}
+    <div class="crm-row">🏷️ <strong>Category:</strong> {{ obj.response.business_category|default:'-' }}</div>
+    <div class="crm-row">📍 <strong>Location:</strong> {{ obj.response.locality|default:'-' }}, {{ obj.response.city|default:'-' }}</div>
+  </section>
+  <section class="crm-section">
+    <div class="crm-section-title">📝 Meeting Comment</div>
+    <div class="crm-note">{{ obj.comment|default:'No meeting comment added.' }}</div>
+  </section>
+  <section class="crm-section">
+    <div class="crm-row">➕ <strong>Created:</strong> {{ obj.created_at|date:'d M Y, h:i A'|default:'-' }}</div>
+    <div class="crm-row">👨‍💼 <strong>Created By:</strong> {{ obj.created_by|default:'-' }}</div>
+  </section>
+  <footer class="crm-actions">
+    {% if obj.response.contact_no %}<a class="crm-call" href="tel:+91{{ obj.response.contact_no }}">📞 Call</a><a class="crm-wa" href="https://wa.me/91{{ obj.response.contact_no }}" target="_blank" rel="noopener">💬 WhatsApp</a>{% endif %}
+    <a class="crm-edit" href="{% url opts|admin_urlname:'change' obj.pk %}">✏️ Edit Meeting</a>
+  </footer>
+</article>
+{% empty %}<div class="crm-empty">No meetings found.</div>{% endfor %}
+</div>
+{% endblock %}
