@@ -274,6 +274,8 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
         "contact_persone",
         "business_name",
         "city",
+        "locality",
+
         "assigned_to",
         "converted_badge",
         "created_at",
@@ -335,6 +337,7 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
             "Business Details",
             {
                 "fields": (
+                    "city",
 
                     "contact_no",
                     "contact_persone",
@@ -352,7 +355,6 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
             "Location Details",
             {
                 "fields": (
-                    "city",
                     "locality",
                     "area",
                     "postal_code",
