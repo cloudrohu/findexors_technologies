@@ -1,3 +1,4 @@
+
 {% extends "admin/change_list.html" %}
 {% load admin_urls %}
 
@@ -5,97 +6,621 @@
 {{ block.super }}
 <style>
 #changelist .results{border:0;background:transparent}
-.response-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px;width:100%;margin-top:20px}
-.response-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
-.response-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,0,0,.10)}
-.response-header{display:flex;align-items:flex-start;gap:14px;padding:18px;border-bottom:1px solid #eef2f7}
-.response-icon{width:52px;height:52px;min-width:52px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:25px}
-.response-info{flex:1;min-width:0}.response-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
-.response-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
-.badge-id{background:#dbeafe;color:#1d4ed8}.badge-source{background:#ede9fe;color:#6d28d9}.badge-converted{background:#dcfce7;color:#166534}
-.status{background:#f1f5f9;color:#475569}.status-new{background:#dbeafe;color:#1d4ed8}.status-meeting{background:#e0f2fe;color:#0369a1}.status-follow{background:#fef3c7;color:#92400e}.status-closed{background:#dcfce7;color:#166534}.status-fake{background:#fee2e2;color:#991b1b}
-.response-title{font-size:16px;font-weight:800;color:#111827;line-height:1.35;overflow-wrap:anywhere}.response-title a{color:inherit;text-decoration:none}.response-title a:hover{color:#2563eb}
-.response-subtitle{margin-top:4px;font-size:11px;color:#64748b;font-weight:600}
-.response-section{padding:15px 18px;border-top:1px solid #eef2f7}.response-section-title{font-size:12px;font-weight:800;color:#111827;margin-bottom:10px}
-.response-row{margin-top:7px;font-size:12px;color:#374151;line-height:1.55;overflow-wrap:anywhere}.response-row strong{color:#111827}.response-row a{color:inherit;text-decoration:none}.response-row a:hover{color:#2563eb;text-decoration:underline}
-.response-requirements{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.requirement-chip{background:#f1f5f9;color:#334155;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:700}
-.response-assignment{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:11px 12px;font-size:11px;color:#475569;line-height:1.7}
-.response-actions{margin-top:auto;padding:13px 18px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #eef2f7}
-.response-actions a{flex:1;min-width:95px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:999px;color:#fff!important;text-decoration:none!important;font-size:11px;font-weight:800}
-.response-call{background:#16a34a}.response-whatsapp{background:#25d366}.response-edit{background:#111827}
-.response-empty{grid-column:1/-1;text-align:center;padding:45px 20px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;color:#64748b}
-@media(max-width:900px){.response-cards{grid-template-columns:1fr}}
-@media(max-width:600px){.response-header{padding:14px}.response-section{padding:13px 14px}.response-actions{padding:12px 14px}.response-actions a{min-width:100px}}
+
+.response-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(380px,1fr));
+    gap:18px;
+    width:100%;
+    margin-top:20px;
+}
+
+.response-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,.06);
+    display:flex;
+    flex-direction:column;
+    transition:.2s;
+}
+
+.response-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,.10);
+}
+
+.response-header{
+    display:flex;
+    gap:14px;
+    padding:18px;
+    border-bottom:1px solid #eef2f7;
+}
+
+.response-icon{
+    width:52px;
+    height:52px;
+    min-width:52px;
+    border-radius:12px;
+    background:#eff6ff;
+    display:grid;
+    place-items:center;
+    font-size:25px;
+}
+
+.response-info{flex:1;min-width:0}
+
+.response-badges{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+}
+
+.response-badge{
+    display:inline-flex;
+    padding:4px 9px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.badge-id{background:#dbeafe;color:#1d4ed8}
+.badge-source{background:#ede9fe;color:#6d28d9}
+.badge-converted{background:#dcfce7;color:#166534}
+.status{background:#f1f5f9;color:#475569}
+.status-new{background:#dbeafe;color:#1d4ed8}
+.status-meeting{background:#e0f2fe;color:#0369a1}
+.status-follow{background:#fef3c7;color:#92400e}
+.status-closed{background:#dcfce7;color:#166534}
+.status-fake{background:#fee2e2;color:#991b1b}
+
+.response-title{
+    font-size:16px;
+    font-weight:800;
+    color:#111827;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+}
+
+.response-title a{color:inherit;text-decoration:none}
+.response-title a:hover{color:#2563eb}
+
+.response-subtitle{
+    margin-top:4px;
+    font-size:12px;
+    color:#64748b;
+    font-weight:600;
+}
+
+.response-section{
+    padding:15px 18px;
+    border-bottom:1px solid #eef2f7;
+}
+
+.response-section-title{
+    font-size:12px;
+    font-weight:800;
+    color:#111827;
+    margin-bottom:10px;
+}
+
+.response-row{
+    margin-top:7px;
+    font-size:12px;
+    color:#475569;
+    line-height:1.65;
+    overflow-wrap:anywhere;
+}
+
+.response-row strong{color:#111827}
+
+.response-row a{
+    color:inherit;
+    text-decoration:none;
+}
+
+.response-row a:hover{
+    color:#2563eb;
+    text-decoration:underline;
+}
+
+.response-requirements{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+}
+
+.requirement-chip{
+    background:#f1f5f9;
+    color:#334155;
+    border-radius:7px;
+    padding:5px 8px;
+    font-size:10px;
+    font-weight:700;
+}
+
+.response-note{
+    background:#f8fafc;
+    border:1px solid #e5e7eb;
+    border-radius:9px;
+    padding:10px;
+    margin-top:8px;
+    font-size:12px;
+    color:#475569;
+    line-height:1.6;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.response-actions{
+    margin-top:auto;
+    padding:13px 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.response-actions a{
+    flex:1;
+    min-width:95px;
+    text-align:center;
+    padding:9px 10px;
+    border-radius:999px;
+    color:#fff!important;
+    text-decoration:none!important;
+    font-size:11px;
+    font-weight:800;
+}
+
+.response-call{background:#16a34a}
+.response-whatsapp{background:#25d366}
+.response-edit{background:#111827}
+
+.response-empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:45px;
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    color:#64748b;
+}
+
+@media(max-width:900px){
+    .response-cards{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){
+    .response-header{padding:14px}
+    .response-section{padding:13px 14px}
+    .response-actions{padding:12px 14px}
+}
 </style>
 {% endblock %}
 
+
 {% block result_list %}
+
 <div class="response-cards">
+
 {% for obj in cl.result_list %}
-<div class="response-card" id="response-{{ obj.pk }}">
-    <div class="response-header">
+
+<article class="response-card" id="response-{{ obj.pk }}">
+
+    <!-- HEADER -->
+    <header class="response-header">
+
         <div class="response-icon">👤</div>
+
         <div class="response-info">
+
             <div class="response-badges">
-                <span class="response-badge badge-id">{{ obj.response_no|default:obj.pk }}</span>
-                <span class="response-badge status
+
+                <span class="response-badge badge-id">
+                    {{ obj.response_no|default:obj.pk }}
+                </span>
+
+                <span class="response-badge
                     {% if obj.status == 'New' %}status-new
                     {% elif obj.status == 'Meeting' or obj.status == 'Meeting_FollowUp' %}status-meeting
                     {% elif obj.status == 'Follow_Up' %}status-follow
                     {% elif obj.status == 'Deal_close' %}status-closed
-                    {% elif obj.status == 'Fake_lead' %}status-fake{% endif %}">{{ obj.get_status_display|default:obj.status }}</span>
-                {% if obj.lead_source %}<span class="response-badge badge-source">{{ obj.get_lead_source_display|default:obj.lead_source }}</span>{% endif %}
-                {% if obj.is_converted %}<span class="response-badge badge-converted">✓ Converted</span>{% endif %}
+                    {% elif obj.status == 'Fake_lead' %}status-fake
+                    {% else %}status{% endif %}">
+
+                    {{ obj.get_status_display|default:obj.status }}
+
+                </span>
+
+                {% if obj.lead_source %}
+                <span class="response-badge badge-source">
+                    {{ obj.get_lead_source_display|default:obj.lead_source }}
+                </span>
+                {% endif %}
+
+                {% if obj.is_converted %}
+                <span class="response-badge badge-converted">
+                    ✓ Converted
+                </span>
+                {% endif %}
+
             </div>
-            <div class="response-title"><a href="{% url opts|admin_urlname:'change' obj.pk %}">{{ obj.contact_persone|default:"Unknown Contact" }}</a></div>
-            <div class="response-subtitle">{{ obj.business_name|default:"Business name not provided" }}</div>
-        </div>
-    </div>
 
-    <div class="response-section">
+            <div class="response-title">
+                <a href="{% url opts|admin_urlname:'change' obj.pk %}">
+                    {{ obj.contact_persone|default:"Contact Person Not Provided" }}
+                </a>
+            </div>
+
+            <div class="response-subtitle">
+                {{ obj.business_name|default:"Business Name Not Provided" }}
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- CONTACT -->
+    <section class="response-section">
+
         <div class="response-section-title">📞 Contact Information</div>
-        <div class="response-row">☎️ <strong>Mobile:</strong>
-            {% if obj.contact_no %}<a href="tel:+91{{ obj.contact_no }}">+91 {{ obj.contact_no }}</a>{% else %}-{% endif %}
+
+        <div class="response-row">
+            ☎️ <strong>Mobile:</strong>
+
+            {% if obj.contact_no %}
+                <a href="tel:+91{{ obj.contact_no }}">
+                    +91 {{ obj.contact_no }}
+                </a>
+            {% else %}
+                Not Provided
+            {% endif %}
         </div>
-        {% if obj.contact_no %}<div class="response-row">💬 <strong>WhatsApp:</strong> <a href="https://wa.me/91{{ obj.contact_no }}" target="_blank" rel="noopener">Open WhatsApp</a></div>{% endif %}
-        <div class="response-row">🏷️ <strong>Category:</strong> {{ obj.business_category|default:"-" }}</div>
-    </div>
 
-    <div class="response-section">
-        <div class="response-section-title">📍 Location Details</div>
-        <div class="response-row">🏙️ <strong>City:</strong> {{ obj.city|default:"-" }}</div>
-        <div class="response-row">📌 <strong>Locality:</strong> {{ obj.locality|default:"-" }}</div>
-        {% if obj.area %}<div class="response-row">📍 <strong>Area:</strong> {{ obj.area }}</div>{% endif %}
-        {% if obj.postal_code %}<div class="response-row">📮 <strong>PIN:</strong> {{ obj.postal_code }}</div>{% endif %}
-        {% if obj.address %}<div class="response-row">🏠 <strong>Address:</strong> {{ obj.address|linebreaksbr }}</div>{% endif %}
-    </div>
-
-    <div class="response-section">
-        <div class="response-section-title">🎯 Requirements</div>
-        {% with requirements=obj.requirement_types.all %}
-            {% if requirements %}<div class="response-requirements">{% for requirement in requirements %}<span class="requirement-chip">{{ requirement }}</span>{% endfor %}</div>
-            {% else %}<div class="response-row">No requirement added</div>{% endif %}
-        {% endwith %}
-    </div>
-
-    <div class="response-section">
-        <div class="response-assignment">
-            👨‍💼 <strong>Assigned To:</strong> {{ obj.assigned_to|default:"Not assigned" }}<br>
-            🗓️ <strong>Created:</strong> {{ obj.created_at|date:"d M Y, h:i A"|default:"-" }}<br>
-            {% if obj.is_converted and obj.converted_at %}🏆 <strong>Converted:</strong> {{ obj.converted_at|date:"d M Y, h:i A" }}{% endif %}
-        </div>
-    </div>
-
-    <div class="response-actions">
         {% if obj.contact_no %}
-        <a class="response-call" href="tel:+91{{ obj.contact_no }}">📞 Call</a>
-        <a class="response-whatsapp" href="https://wa.me/91{{ obj.contact_no }}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <div class="response-row">
+            💬 <strong>WhatsApp:</strong>
+
+            <a href="https://wa.me/91{{ obj.contact_no }}"
+               target="_blank" rel="noopener">
+                Open WhatsApp
+            </a>
+        </div>
         {% endif %}
-        <a class="response-edit" href="{% url opts|admin_urlname:'change' obj.pk %}">✏️ Edit Response</a>
-    </div>
-</div>
+
+    </section>
+
+
+    <!-- LOCATION -->
+    <section class="response-section">
+
+        <div class="response-section-title">📍 Location Details</div>
+
+        <div class="response-row">
+            🌍 <strong>City:</strong>
+            {{ obj.city|default:"Not Selected" }}
+        </div>
+
+        <div class="response-row">
+            📌 <strong>Locality:</strong>
+            {{ obj.locality|default:"Not Selected" }}
+        </div>
+
+        <div class="response-row">
+            📍 <strong>Area:</strong>
+            {{ obj.area|default:"Not Selected" }}
+        </div>
+
+        <div class="response-row">
+            📮 <strong>Postal Code:</strong>
+            {{ obj.postal_code|default:"Not Provided" }}
+        </div>
+
+        <div class="response-row">
+            🏠 <strong>Address:</strong>
+            {{ obj.address|default:"Not Provided"|linebreaksbr }}
+        </div>
+
+    </section>
+
+
+    <!-- REQUIREMENTS -->
+    <section class="response-section">
+
+        <div class="response-section-title">🎯 Requirements</div>
+
+        {% with requirements=obj.requirement_types.all %}
+
+            {% if requirements %}
+
+                <div class="response-requirements">
+                    {% for requirement in requirements %}
+                        <span class="requirement-chip">
+                            {{ requirement }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+
+                <div class="response-row">No requirement added</div>
+
+            {% endif %}
+
+        {% endwith %}
+
+    </section>
+
+
+    <!-- MEETING DETAILS -->
+    <section class="response-section">
+
+        <div class="response-section-title">🤝 Meeting Information</div>
+
+        {% if obj.meeting %}
+
+            <div class="response-row">
+                🆔 <strong>Meeting ID:</strong>
+                {{ obj.meeting.meeting_no }}
+            </div>
+
+            <div class="response-row">
+                📌 <strong>Meeting Status:</strong>
+                {{ obj.meeting.get_status_display|default:obj.meeting.status }}
+            </div>
+
+            <div class="response-row">
+                🗓️ <strong>Meeting Date:</strong>
+                {{ obj.meeting.meeting_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}
+            </div>
+
+            <div class="response-row">
+                👤 <strong>Meeting Assigned To:</strong>
+                {{ obj.meeting.assigned_to|default:"Not Assigned" }}
+            </div>
+
+            <div class="response-note">
+                {{ obj.meeting.comment|default:"No meeting comment added." }}
+            </div>
+
+        {% else %}
+
+            <div class="response-row">No meeting added.</div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- FOLLOWUP DETAILS -->
+    <section class="response-section">
+
+        <div class="response-section-title">🔔 Follow-up Information</div>
+
+        {% if obj.followup %}
+
+            <div class="response-row">
+                🆔 <strong>Follow-up ID:</strong>
+                {{ obj.followup.followup_no }}
+            </div>
+
+            <div class="response-row">
+                📌 <strong>Follow-up Status:</strong>
+                {{ obj.followup.get_status_display|default:obj.followup.status }}
+            </div>
+
+            <div class="response-row">
+                🗓️ <strong>Follow-up Date:</strong>
+                {{ obj.followup.followup_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}
+            </div>
+
+            <div class="response-row">
+                👤 <strong>Follow-up Assigned To:</strong>
+                {{ obj.followup.assigned_to|default:"Not Assigned" }}
+            </div>
+
+            <div class="response-note">
+                {{ obj.followup.comment|default:"No follow-up comment added." }}
+            </div>
+
+        {% else %}
+
+            <div class="response-row">No follow-up added.</div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- COMMENTS -->
+    <section class="response-section">
+
+        <div class="response-section-title">📝 Comments</div>
+
+        {% for comment in obj.comments.all %}
+
+            <div class="response-note">
+                {{ comment.comment|default:"Empty comment" }}
+
+                <div class="response-row">
+                    👤 {{ comment.created_by|default:"-" }}
+                    ·
+                    🗓️ {{ comment.created_at|date:"d M Y, h:i A"|default:"-" }}
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="response-row">No comments added.</div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- VOICE RECORDINGS -->
+    <section class="response-section">
+
+        <div class="response-section-title">🎙️ Voice Recordings</div>
+
+        {% for recording in obj.recordings.all %}
+
+            <div class="response-note">
+
+                🎧 <strong>Recording {{ forloop.counter }}</strong>
+
+                {% if recording.note %}
+                    <div class="response-row">
+                        {{ recording.note }}
+                    </div>
+                {% endif %}
+
+                {% if recording.file %}
+                    <div class="response-row">
+                        <a href="{{ recording.file.url }}"
+                           target="_blank" rel="noopener">
+                            ▶ Open Recording
+                        </a>
+                    </div>
+                {% endif %}
+
+                <div class="response-row">
+                    🗓️ {{ recording.created_at|date:"d M Y, h:i A"|default:"-" }}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="response-row">No voice recordings added.</div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- WHATSAPP TRACKING -->
+    <section class="response-section">
+
+        <div class="response-section-title">💬 WhatsApp Tracking</div>
+
+        <div class="response-row">
+            Welcome Message:
+            {% if obj.whatsapp_welcome_sent %}
+                ✅ Sent
+            {% else %}
+                ⏳ Not Sent
+            {% endif %}
+        </div>
+
+        <div class="response-row">
+            Follow-up Message 1:
+            {% if obj.whatsapp_followup_1_sent %}
+                ✅ Sent
+            {% else %}
+                ⏳ Not Sent
+            {% endif %}
+        </div>
+
+        <div class="response-row">
+            Follow-up Message 2:
+            {% if obj.whatsapp_followup_2_sent %}
+                ✅ Sent
+            {% else %}
+                ⏳ Not Sent
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <!-- ASSIGNMENT AND SYSTEM INFORMATION -->
+    <section class="response-section">
+
+        <div class="response-section-title">⚙️ System Information</div>
+
+        <div class="response-row">
+            👨‍💼 <strong>Assigned To:</strong>
+            {{ obj.assigned_to|default:"Not Assigned" }}
+        </div>
+
+        <div class="response-row">
+            ➕ <strong>Created By:</strong>
+            {{ obj.created_by|default:"-" }}
+        </div>
+
+        <div class="response-row">
+            🗓️ <strong>Created At:</strong>
+            {{ obj.created_at|date:"d M Y, h:i A"|default:"-" }}
+        </div>
+
+        <div class="response-row">
+            🔄 <strong>Updated By:</strong>
+            {{ obj.updated_by|default:"-" }}
+        </div>
+
+        <div class="response-row">
+            🗓️ <strong>Updated At:</strong>
+            {{ obj.updated_at|date:"d M Y, h:i A"|default:"-" }}
+        </div>
+
+        <div class="response-row">
+            🏆 <strong>Converted:</strong>
+            {% if obj.is_converted %}
+                Yes
+            {% else %}
+                No
+            {% endif %}
+        </div>
+
+        {% if obj.converted_at %}
+        <div class="response-row">
+            🏆 <strong>Converted At:</strong>
+            {{ obj.converted_at|date:"d M Y, h:i A" }}
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- ACTIONS -->
+    <footer class="response-actions">
+
+        {% if obj.contact_no %}
+
+            <a class="response-call"
+               href="tel:+91{{ obj.contact_no }}">
+                📞 Call
+            </a>
+
+            <a class="response-whatsapp"
+               href="https://wa.me/91{{ obj.contact_no }}"
+               target="_blank" rel="noopener">
+                💬 WhatsApp
+            </a>
+
+        {% endif %}
+
+        <a class="response-edit"
+           href="{% url opts|admin_urlname:'change' obj.pk %}">
+            ✏️ Edit 
+        </a>
+
+    </footer>
+
+</article>
+
 {% empty %}
-<div class="response-empty">No responses found.</div>
-{% endfor %}
+
+<div class="response-empty">
+    No responses found.
 </div>
+
+{% endfor %}
+
+</div>
+
 {% endblock %}

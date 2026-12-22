@@ -138,6 +138,45 @@ class AutoUserAdminMixin:
         formset.save_m2m()
 
 
+class MeetingDateRangeFilter(admin.SimpleListFilter):
+
+    title = "Meeting Date"
+    parameter_name = "meeting_date_from"
+    template = "admin/filters/meeting_date_range.html"
+
+    def lookups(self, request, model_admin):
+        return [("custom", "Custom date")]
+
+    def has_output(self):
+        return True
+
+    def choices(self, changelist):
+        return []
+
+    def expected_parameters(self):
+        return [
+            "meeting_date_from",
+            "meeting_date_to",
+        ]
+
+    def queryset(self, request, queryset):
+
+        date_from = self.used_parameters.get("meeting_date_from")
+        date_to = self.used_parameters.get("meeting_date_to")
+
+        if date_from:
+            queryset = queryset.filter(
+                meeting__meeting_date__date__gte=date_from
+            )
+
+        if date_to:
+            queryset = queryset.filter(
+                meeting__meeting_date__date__lte=date_to
+            )
+
+        return queryset.distinct()
+
+
 # =====================================================
 # 🔹 MAGIC SEARCH MIXIN
 # =====================================================
@@ -240,7 +279,7 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
     save_as = True
     save_as_continue = True
 
-    list_per_page = 50
+    list_per_page = 15
 
     prefix_map = {
         "R": "response_no",
@@ -281,6 +320,38 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
         "created_at",
     )
 
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related(
+                "assigned_to",
+                "business_category",
+                "city",
+                "locality",
+                "area",
+                "postal_code",
+                "meeting",
+                "meeting__assigned_to",
+                "meeting__created_by",
+                "meeting__updated_by",
+                "followup",
+                "followup__assigned_to",
+                "followup__created_by",
+                "followup__updated_by",
+                "created_by",
+                "updated_by",
+            )
+            .prefetch_related(
+                "requirement_types",
+                "comments",
+                "comments__created_by",
+                "comments__updated_by",
+                "recordings",
+                "recordings__created_by",
+            )
+        )
+
     list_display_links = (
         "response_id",
         "contact_persone",
@@ -294,16 +365,18 @@ class ResponseAdmin(AutoUserAdminMixin, MagicSearchMixin, admin.ModelAdmin):
         "business_name",
     )
 
+    
     list_filter = (
-        "status",
-        "lead_source",
-        "assigned_to",
-        "business_category",
-        "city",
-        "locality",
-        "is_converted",
-        "created_at",
-    )
+    "status",
+    "lead_source",
+    "assigned_to",
+    "business_category",
+    "city",
+    "locality",
+    "is_converted",
+    "created_at",
+    ("meeting__meeting_date", admin.DateFieldListFilter),
+)
 
     ordering = ("-created_at",)
 
