@@ -89,7 +89,7 @@
 
 .response-subtitle{
     margin-top:2px;
-    font-size:12px;
+    font-size:11px;
     color:#64748b;
     font-weight:600;
 }
@@ -100,14 +100,14 @@
 }
 
 .response-section-title{
-    font-size:12px;
-    font-weight:800;
+    font-size:11px;
+    font-weight:700;
     color:#111827;
-    margin-bottom:10px;
+    margin-bottom:3px;
 }
 
 .response-row{
-    font-size:12px;
+    font-size:11px;
     color:#475569;
     line-height:1.65;
     overflow-wrap:anywhere;
@@ -147,7 +147,7 @@
     border-radius:9px;
     padding-left: 1rem;
     margin-top:1px;
-    font-size:12px;
+    font-size:11px;
     color:#475569;
     line-height:1.6;
     overflow-wrap:anywhere;
@@ -279,17 +279,9 @@
             <div class="response-row">
                 {{ obj.address|default:"Not Provided"|linebreaksbr }}
             </div>
-        </div>
-    </header>
 
 
-
-
-    <!-- REQUIREMENTS -->
-    <section class="response-section">
-
-        <div class="response-section-title">🎯 Requirements</div>
-
+        <strong>   
         {% with requirements=obj.requirement_types.all %}
 
             {% if requirements %}
@@ -309,6 +301,18 @@
             {% endif %}
 
         {% endwith %}
+        </strong> 
+        
+        </div>
+    </header>
+
+
+
+
+    <!-- REQUIREMENTS -->
+    <section class="response-section">
+
+       
 
     </section>
 
