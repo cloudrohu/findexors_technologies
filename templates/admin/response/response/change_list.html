@@ -34,7 +34,7 @@
 .response-header{
     display:flex;
     gap:15px;
-    padding:7px;
+    padding:15px;
     border-bottom:1px solid #eef2f7;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .response-section{
-    padding:3px 10px;
+    padding:3px 15px;
     border-bottom:1px solid #eef2f7;
 }
 
@@ -155,7 +155,7 @@
 
 .response-actions{
     margin-top:auto;
-    padding: 1px 5px ;
+    padding: 10px 10px ;
     display:flex;
     flex-wrap:wrap;
     gap:8px;
@@ -279,33 +279,6 @@
             <div class="response-row">
                 {{ obj.address|default:"Not Provided"|linebreaksbr }}
             </div>
-
-            
-            <!-- ACTIONS -->
-            <div class="response-actions">
-
-                {% if obj.contact_no %}
-
-                    <a class="response-call"
-                    href="tel:+91{{ obj.contact_no }}">
-                        📞 Call
-                    </a>
-
-                    <a class="response-whatsapp"
-                    href="https://wa.me/91{{ obj.contact_no }}"
-                    target="_blank" rel="noopener">
-                        💬 WhatsApp
-                    </a>
-
-                {% endif %}
-
-                <a class="response-edit"
-                href="{% url opts|admin_urlname:'change' obj.pk %}">
-                    ✏️ Edit 
-                </a>
-
-            </div>
-
         </div>
     </header>
 
@@ -528,6 +501,31 @@
         {% endif %}
 
     </section>
+
+<!-- ACTIONS -->
+    <footer class="response-actions">
+
+        {% if obj.contact_no %}
+
+            <a class="response-call"
+            href="tel:+91{{ obj.contact_no }}">
+                📞 Call
+            </a>
+
+            <a class="response-whatsapp"
+            href="https://wa.me/91{{ obj.contact_no }}"
+            target="_blank" rel="noopener">
+                💬 WhatsApp
+            </a>
+
+        {% endif %}
+
+        <a class="response-edit"
+        href="{% url opts|admin_urlname:'change' obj.pk %}">
+            ✏️ Edit 
+        </a>
+
+    </footer>
 
 
 
