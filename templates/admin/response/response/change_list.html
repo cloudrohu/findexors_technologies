@@ -1,549 +1,381 @@
-
 {% extends "admin/change_list.html" %}
 {% load admin_urls %}
 
 {% block extrastyle %}
 {{ block.super }}
 <style>
-#changelist .results{border:0;background:transparent}
+#changelist .results { border: 0; background: transparent; }
 
-.response-cards{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(380px,1fr));
-    gap:18px;
-    width:100%;
-    margin-top:20px;
+.cute-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(355px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+    align-items: start;
 }
 
-.response-card{
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:14px;
-    overflow:hidden;
-    box-shadow:0 4px 14px rgba(0,0,0,.06);
-    display:flex;
-    flex-direction:column;
-    transition:.2s;
+.cute-card {
+    background: #fffdfb;
+    border: 1.5px solid #f1eae4;
+    border-radius: 22px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 11px;
+    color: #57534e;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(180, 140, 120, 0.08);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.cute-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(180, 140, 120, 0.14);
 }
 
-.response-card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 10px 25px rgba(0,0,0,.10);
+/* Header with Avatar */
+.cute-head {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+}
+.cute-avatar {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fde2e4, #e2ece9);
+    color: #5c5470;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: inset 0 0 0 2px #fff;
+}
+.cute-info { flex: 1; min-width: 0; }
+
+.cute-stickers { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.sticker {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    font-weight: 700;
+    background: #f5f0eb;
+    color: #6b6058;
+    text-decoration: none;
+}
+.sk-id { background: #1e293b; color: #fff; }
+.sk-src { background: #f3e8ff; color: #7e22ce; }
+.sk-ok { background: #dcfce7; color: #15803d; }
+
+.st-New { background: #dbeafe; color: #1d4ed8; }
+.st-Meeting, .st-Meeting_FollowUp { background: #e0f2fe; color: #0369a1; }
+.st-Follow_Up { background: #fef3c7; color: #b45309; }
+.st-Deal_close { background: #dcfce7; color: #15803d; }
+.st-Fake_lead { background: #ffe4e6; color: #be123c; }
+
+.cute-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #292524;
+    text-decoration: none;
+    display: block;
+    line-height: 1.25;
+}
+.cute-name:hover { color: #db2777; }
+.cute-biz { font-size: 11.5px; font-weight: 600; color: #57534e; }
+.cute-biz span { font-weight: 400; color: #a8a29e; }
+
+.cute-addr {
+    background: #faf6f2;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 10.5px;
+    color: #57534e;
+    overflow-wrap: anywhere;
+}
+.cute-addr a { color: #db2777; font-weight: 700; text-decoration: none; }
+
+.cute-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.chip {
+    background: #fff;
+    border: 1px dashed #e2d9d0;
+    color: #57534e;
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-size: 9.5px;
+    font-weight: 600;
 }
 
-.response-header{
-    display:flex;
-    gap:15px;
-    padding:15px;
-    border-bottom:1px solid #eef2f7;
+/* Bento Boxes for Meeting & Follow-up */
+.cute-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bento {
+    border-radius: 14px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
+}
+.bento-meet { background: #f0f9ff; border: 1px solid #e0f2fe; }
+.bento-follow { background: #fff7ed; border: 1px solid #ffedd5; }
+.bento-t { font-size: 10px; font-weight: 800; color: #292524; margin-bottom: 3px; display: flex; justify-content: space-between; }
+.bento-note {
+    background: rgba(255,255,255,0.75);
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin-top: 4px;
+    font-size: 10px;
+    color: #57534e;
 }
 
-.response-icon{
-    width:52px;
-    height:52px;
-    min-width:52px;
-    border-radius:12px;
-    background:#eff6ff;
-    display:grid;
-    place-items:center;
-    font-size:25px;
+/* Chat-style Comments & Recordings */
+.cute-box {
+    background: #f9f7f4;
+    border-radius: 14px;
+    padding: 8px 10px;
+}
+.cute-box-t {
+    font-size: 10px;
+    font-weight: 800;
+    color: #78716c;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+}
+.bubble {
+    background: #fff;
+    border: 1px solid #efeae4;
+    border-radius: 12px 12px 12px 3px;
+    padding: 5px 8px;
+    margin-top: 4px;
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
+}
+.cute-scroll { max-height: 110px; overflow-y: auto; padding-right: 2px; }
+.cute-meta { font-size: 9.5px; color: #a8a29e; margin-top: 2px; }
+
+.rec-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fdf2f8;
+    border: 1px solid #fce7f3;
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin-top: 4px;
+}
+.rec-play {
+    background: #ec4899;
+    color: #fff !important;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-decoration: none !important;
 }
 
-.response-info{flex:1;min-width:0}
+/* Tiny System Footer */
+.cute-sys {
+    font-size: 9.5px;
+    color: #78716c;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+    padding: 0 4px;
+}
+.cute-sys .full { grid-column: 1 / -1; }
+.cute-sys b { color: #44403c; }
 
-.response-badges{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-    margin-bottom:8px;
+/* Squishy Action Buttons */
+.cute-actions { display: flex; gap: 7px; }
+.cute-btn {
+    flex: 1;
+    text-align: center;
+    padding: 7px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none !important;
+    transition: transform .12s, opacity .12s;
+}
+.cute-btn:hover { transform: scale(1.03); opacity: .92; }
+.btn-call { background: #dcfce7; color: #166534 !important; }
+.btn-wa { background: #22c55e; color: #fff !important; }
+.btn-edit { background: #292524; color: #fff !important; }
+
+.cute-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 45px;
+    background: #fffdfb;
+    border: 1.5px dashed #e2d9d0;
+    border-radius: 22px;
+    color: #78716c;
+    font-weight: 600;
 }
 
-.response-badge{
-    display:inline-flex;
-    padding:4px 9px;
-    border-radius:999px;
-    font-size:10px;
-    font-weight:800;
-}
-
-.badge-id{background:#dbeafe;color:#1d4ed8}
-.badge-source{background:#ede9fe;color:#6d28d9}
-.badge-converted{background:#dcfce7;color:#166534}
-.status{background:#f1f5f9;color:#475569}
-.status-new{background:#dbeafe;color:#1d4ed8}
-.status-meeting{background:#e0f2fe;color:#0369a1}
-.status-follow{background:#fef3c7;color:#92400e}
-.status-closed{background:#dcfce7;color:#166534}
-.status-fake{background:#fee2e2;color:#991b1b}
-
-.response-title{
-    font-size:11px;
-    font-weight:800;
-    color:#111827;
-    line-height:1.4;
-    overflow-wrap:anywhere;
-}
-
-.response-title a{color:inherit;text-decoration:none}
-.response-title a:hover{color:#2563eb}
-
-.response-subtitle{
-    margin-top:2px;
-    font-size:12px;
-    color:#64748b;
-    font-weight:600;
-}
-
-.response-section{
-    padding:1px 15px;
-    border-bottom:1px solid #eef2f7;
-}
-
-.response-section-title{
-    font-size:12px;
-    font-weight:700;
-    color:#111827;
-    margin-bottom:3px;
-}
-
-.response-row{
-    font-size:12px;
-    color:#475569;
-    line-height:1.65;
-    overflow-wrap:anywhere;
-}
-
-.response-row strong{color:#111827}
-
-.response-row a{
-    color:inherit;
-    text-decoration:none;
-}
-
-.response-row a:hover{
-    color:#2563eb;
-    text-decoration:underline;
-}
-
-.response-requirements{
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-    margin-top:8px;
-}
-
-.requirement-chip{
-    background:#f1f5f9;
-    color:#334155;
-    border-radius:7px;
-    padding:5px 8px;
-    font-size:10px;
-    font-weight:700;
-}
-
-.response-note{
-    background:#f8fafc;
-    border:1px solid #e5e7eb;
-    border-radius:9px;
-    padding-left: 1rem;
-    margin-top:1px;
-    font-size:12px;
-    color:#475569;
-    line-height:1.6;
-    overflow-wrap:anywhere;
-}
-
-.response-actions{
-    margin-top:auto;
-    padding: 10px 10px ;
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-}
-
-.response-actions a{
-    flex:1;
-    min-width:95px;
-    text-align:center;
-    padding:5px 5px;
-    border-radius:999px;
-    color:#fff!important;
-    text-decoration:none!important;
-    font-size:12px;
-    font-weight:800;
-}
-
-.response-call{background:#16a34a}
-.response-whatsapp{background:#25d366}
-.response-edit{background:#111827}
-
-.response-empty{
-    grid-column:1/-1;
-    text-align:center;
-    padding:45px;
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:14px;
-    color:#64748b;
-}
-
-@media(max-width:900px){
-    .response-cards{grid-template-columns:1fr}
-}
-
-@media(max-width:600px){
-    .response-header{padding:14px}
-    .response-section{padding:13px 14px}
-    .response-actions{padding:12px 14px}
+@media (max-width: 600px) {
+    .cute-grid, .cute-split, .cute-sys { grid-template-columns: 1fr; }
 }
 </style>
 {% endblock %}
 
-
 {% block result_list %}
-
-<div class="response-cards">
-
+<div class="cute-grid">
 {% for obj in cl.result_list %}
-
-<article class="response-card" id="response-{{ obj.pk }}">
+<article class="cute-card" id="response-{{ obj.pk }}">
 
     <!-- HEADER -->
-    <header class="response-header">
-
-
-        <div class="response-info">
-
-            <div class="response-badges">
-
-                <span class="response-badge badge-id">
-                    {{ obj.response_no|default:obj.pk }}
-                </span>
-
-                <span class="response-badge
-                    {% if obj.status == 'New' %}status-new
-                    {% elif obj.status == 'Meeting' or obj.status == 'Meeting_FollowUp' %}status-meeting
-                    {% elif obj.status == 'Follow_Up' %}status-follow
-                    {% elif obj.status == 'Deal_close' %}status-closed
-                    {% elif obj.status == 'Fake_lead' %}status-fake
-                    {% else %}status{% endif %}">
-
-                    {{ obj.get_status_display|default:obj.status }}
-
-                </span>
-
+    <div class="cute-head">
+        <div class="cute-avatar">
+            {{ obj.contact_persone|default:"?"|slice:":1" }}
+        </div>
+        <div class="cute-info">
+            <div class="cute-stickers">
+                <span class="sticker sk-id">#{{ obj.response_no|default:obj.pk }}</span>
+                <span class="sticker st-{{ obj.status }}">{{ obj.get_status_display|default:obj.status }}</span>
                 {% if obj.lead_source %}
-                <span class="response-badge badge-source">
-                    {{ obj.get_lead_source_display|default:obj.lead_source }}
-                </span>
+                    <span class="sticker sk-src">{{ obj.get_lead_source_display|default:obj.lead_source }}</span>
                 {% endif %}
-
-                      {% if obj.contact_no %}
-                <span class="response-badge badge-source">
-                    <a href="tel:+91{{ obj.contact_no }}">
-                        +91 {{ obj.contact_no }}
-                    </a>
-                {% else %}
-                    Not Provided
-                </span>
-                {% endif %}
-
                 {% if obj.is_converted %}
-                <span class="response-badge badge-converted">
-                    ✓ Converted
-                </span>
+                    <span class="sticker sk-ok">✨ Converted</span>
                 {% endif %}
-
             </div>
-
-            <div class="response-title">
-                <a href="{% url opts|admin_urlname:'change' obj.pk %}">
-                    {{ obj.contact_persone|default:"Contact Person Not Provided" }}
-                </a>
-            </div>
-
-            <div class="response-subtitle">
-                <strong>
+            <a href="{% url opts|admin_urlname:'change' obj.pk %}" class="cute-name">
+                {{ obj.contact_persone|default:"Contact Person Not Provided" }}
+            </a>
+            <div class="cute-biz">
                 {{ obj.business_name|default:"Business Name Not Provided" }}
-                </strong>       
+                <span>· {{ obj.business_category|default:"Category Not Provided" }}</span>
             </div>
-            
-                <div class="response-subtitle">
-                    <strong>
-                        {{ obj.business_category|default:"Categoty Not Provided" }}
-                    </strong>
-                </div>
+        </div>
+    </div>
 
-            
-                <div class="response-row">
-                    <strong>
-                    {{ obj.locality.name|default:"Not Selected" }},
-                    {{ obj.city.name|default:"Not Selected" }}
-                    </strong>
-                </div>
+    <!-- ADDRESS, PHONE & REQUIREMENTS -->
+    <div class="cute-addr">
+        <div>
+            📞 {% if obj.contact_no %}<a href="tel:+91{{ obj.contact_no }}">+91 {{ obj.contact_no }}</a>{% else %}Not Provided{% endif %}
+            · 📍 <strong>{{ obj.locality.name|default:"Not Selected" }}, {{ obj.city.name|default:"Not Selected" }}</strong>
+        </div>
+        <div>{{ obj.address|default:"Not Provided"|linebreaksbr }}</div>
 
-
-                <div class="response-row">
-                    <strong>
-                    {{ obj.address|default:"Not Provided"|linebreaksbr }}
-                   </strong>
-                </div>
-
-
-        <strong>   
         {% with requirements=obj.requirement_types.all %}
-
             {% if requirements %}
-
-                <div class="response-requirements">
+                <div class="cute-chips">
                     {% for requirement in requirements %}
-                        <span class="requirement-chip">
-                            {{ requirement }}
-                        </span>
+                        <span class="chip">{{ requirement }}</span>
                     {% endfor %}
                 </div>
-
             {% else %}
-
-                <div class="response-row">No requirement added</div>
-
+                <div class="cute-meta">No requirement added</div>
             {% endif %}
-
         {% endwith %}
-        </strong> 
-        
+    </div>
+
+    <!-- BENTO: MEETING & FOLLOW-UP -->
+    <div class="cute-split">
+        <div class="bento bento-meet">
+            <div class="bento-t">
+                <span>🤝 Meeting</span>
+                {% if obj.meeting %}<span>{{ obj.meeting.meeting_no }}</span>{% endif %}
+            </div>
+            {% if obj.meeting %}
+                <div><b>Status:</b> {{ obj.meeting.get_status_display|default:obj.meeting.status }}</div>
+                <div><b>Date:</b> {{ obj.meeting.meeting_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}</div>
+                <div><b>Assigned:</b> {{ obj.meeting.assigned_to|default:"Not Assigned" }}</div>
+                <div class="bento-note">{{ obj.meeting.comment|default:"No meeting comment added." }}</div>
+            {% else %}
+                <div class="cute-meta">No meeting added.</div>
+            {% endif %}
         </div>
-    </header>
 
-
-
-
-    <!-- MEETING DETAILS -->
-    <section class="response-section">
-
-        <div class="response-section-title">🤝 Meeting Information</div>
-
-        {% if obj.meeting %}
-
-            <div class="response-row">
-                🆔 <strong>Meeting ID:</strong>
-                {{ obj.meeting.meeting_no }}
+        <div class="bento bento-follow">
+            <div class="bento-t">
+                <span>🔔 Follow-up</span>
+                {% if obj.followup %}<span>{{ obj.followup.followup_no }}</span>{% endif %}
             </div>
+            {% if obj.followup %}
+                <div><b>Status:</b> {{ obj.followup.get_status_display|default:obj.followup.status }}</div>
+                <div><b>Date:</b> {{ obj.followup.followup_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}</div>
+                <div><b>Assigned:</b> {{ obj.followup.assigned_to|default:"Not Assigned" }}</div>
+                <div class="bento-note">{{ obj.followup.comment|default:"No follow-up comment added." }}</div>
+            {% else %}
+                <div class="cute-meta">No follow-up added.</div>
+            {% endif %}
+        </div>
+    </div>
 
-            <div class="response-row">
-                📌 <strong>Meeting Status:</strong>
-                {{ obj.meeting.get_status_display|default:obj.meeting.status }}
-            </div>
-
-            <div class="response-row">
-                🗓️ <strong>Meeting Date:</strong>
-                {{ obj.meeting.meeting_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}
-            </div>
-
-            <div class="response-row">
-                👤 <strong>Meeting Assigned To:</strong>
-                {{ obj.meeting.assigned_to|default:"Not Assigned" }}
-            </div>
-
-            <div class="response-note">
-                {{ obj.meeting.comment|default:"No meeting comment added." }}
-            </div>
-
-        {% else %}
-
-            <div class="response-row">No meeting added.</div>
-
-        {% endif %}
-
-    </section>
-
-
-    <!-- FOLLOWUP DETAILS -->
-    <section class="response-section">
-
-        <div class="response-section-title">🔔 Follow-up Information</div>
-
-        {% if obj.followup %}
-
-            <div class="response-row">
-                🆔 <strong>Follow-up ID:</strong>
-                {{ obj.followup.followup_no }}
-            </div>
-
-            <div class="response-row">
-                📌 <strong>Follow-up Status:</strong>
-                {{ obj.followup.get_status_display|default:obj.followup.status }}
-            </div>
-
-            <div class="response-row">
-                🗓️ <strong>Follow-up Date:</strong>
-                {{ obj.followup.followup_date|date:"D, d M Y · h:i A"|default:"Not Scheduled" }}
-            </div>
-
-            <div class="response-row">
-                👤 <strong>Follow-up Assigned To:</strong>
-                {{ obj.followup.assigned_to|default:"Not Assigned" }}
-            </div>
-
-            <div class="response-note">
-                {{ obj.followup.comment|default:"No follow-up comment added." }}
-            </div>
-
-        {% else %}
-
-            <div class="response-row">No follow-up added.</div>
-
-        {% endif %}
-
-    </section>
-
-
-    <!-- COMMENTS -->
-    <section class="response-section">
-
-        <div class="response-section-title">📝 Comments</div>
-
-        {% for comment in obj.comments.all %}
-
-            <div class="response-note">
-                {{ comment.comment|default:"Empty comment" }}
-
-                <div class="response-row">
-                    👤 {{ comment.created_by|default:"-" }}
-                    ·
-                    🗓️ {{ comment.created_at|date:"d M Y, h:i A"|default:"-" }}
+    <!-- CHAT BUBBLE COMMENTS -->
+    <div class="cute-box">
+        <div class="cute-box-t">
+            <span>💬 Comments</span>
+            <span>{{ obj.comments.all|length }}</span>
+        </div>
+        <div class="cute-scroll">
+            {% for comment in obj.comments.all %}
+                <div class="bubble">
+                    <div>{{ comment.comment|default:"Empty comment" }}</div>
+                    <div class="cute-meta">{{ comment.created_by|default:"-" }} · {{ comment.created_at|date:"d M Y, h:i A"|default:"-" }}</div>
                 </div>
-            </div>
-
-        {% empty %}
-
-            <div class="response-row">No comments added.</div>
-
-        {% endfor %}
-
-    </section>
-
+            {% empty %}
+                <div class="cute-meta">No comments added.</div>
+            {% endfor %}
+        </div>
+    </div>
 
     <!-- VOICE RECORDINGS -->
-    <section class="response-section">
-
-        <div class="response-section-title">🎙️ Voice Recordings</div>
-
+    <div class="cute-box">
+        <div class="cute-box-t">
+            <span>🎙️ Voice Recordings</span>
+            <span>{{ obj.recordings.all|length }}</span>
+        </div>
         {% for recording in obj.recordings.all %}
-
-            <div class="response-note">
-
-                🎧 <strong>Recording {{ forloop.counter }}</strong>
-
-                {% if recording.note %}
-                    <div class="response-row">
-                        {{ recording.note }}
-                    </div>
-                {% endif %}
-
-                {% if recording.file %}
-                    <div class="response-row">
-                        <a href="{{ recording.file.url }}"
-                           target="_blank" rel="noopener">
-                            ▶ Open Recording
-                        </a>
-                    </div>
-                {% endif %}
-
-                <div class="response-row">
-                    🗓️ {{ recording.created_at|date:"d M Y, h:i A"|default:"-" }}
+            <div class="rec-pill">
+                <div style="min-width:0;">
+                    <strong>Recording {{ forloop.counter }}</strong>
+                    {% if recording.note %}<div>{{ recording.note }}</div>{% endif %}
+                    <div class="cute-meta">{{ recording.created_at|date:"d M Y, h:i A"|default:"-" }}</div>
                 </div>
-
+                {% if recording.file %}
+                    <a href="{{ recording.file.url }}" target="_blank" rel="noopener" class="rec-play">▶ Play</a>
+                {% endif %}
             </div>
-
         {% empty %}
-
-            <div class="response-row">No voice recordings added.</div>
-
+            <div class="cute-meta">No voice recordings added.</div>
         {% endfor %}
+    </div>
 
-    </section>
-
-
-
-    <!-- ASSIGNMENT AND SYSTEM INFORMATION -->
-    <section class="response-section">
-
-        <div class="response-section-title">⚙️ System Information</div>
-
-        <div class="response-row">
-            👨‍💼 <strong>Assigned To:</strong>
-            {{ obj.assigned_to|default:"Not Assigned" }}
-        </div>
-
-        <div class="response-row">
-            ➕ <strong>Created By:</strong>
-            {{ obj.created_by|default:"-" }} <strong>At</strong> 🗓️ {{ obj.created_at|date:"d M Y, h:i A"|default:"-" }}
-        </div>
-
-      
-
-        <div class="response-row">
-            🔄 <strong>Updated By:</strong>
-            {{ obj.updated_by|default:"-" }} <strong>At</strong> 🗓️ {{ obj.updated_at|date:"d M Y, h:i A"|default:"-" }}
-        </div>
-
-
-        <div class="response-row">
-            🏆 <strong>Converted:</strong>
-            {% if obj.is_converted %}
-                Yes
-            {% else %}
-                No
-            {% endif %}
-        </div>
-
+    <!-- SYSTEM INFO -->
+    <div class="cute-sys">
+        <div><b>Assigned:</b> {{ obj.assigned_to|default:"Not Assigned" }}</div>
+        <div><b>Converted:</b> {% if obj.is_converted %}Yes{% else %}No{% endif %}</div>
+        <div class="full"><b>Created:</b> {{ obj.created_by|default:"-" }} · {{ obj.created_at|date:"d M Y, h:i A"|default:"-" }}</div>
+        <div class="full"><b>Updated:</b> {{ obj.updated_by|default:"-" }} · {{ obj.updated_at|date:"d M Y, h:i A"|default:"-" }}</div>
         {% if obj.converted_at %}
-        <div class="response-row">
-            🏆 <strong>Converted At:</strong>
-            {{ obj.converted_at|date:"d M Y, h:i A" }}
-        </div>
+            <div class="full"><b>Converted At:</b> {{ obj.converted_at|date:"d M Y, h:i A" }}</div>
         {% endif %}
+    </div>
 
-    </section>
-
-<!-- ACTIONS -->
-    <footer class="response-actions">
-
+    <!-- ACTIONS -->
+    <footer class="cute-actions">
         {% if obj.contact_no %}
-
-            <a class="response-call"
-            href="tel:+91{{ obj.contact_no }}">
-                📞 Call
-            </a>
-
-            <a class="response-whatsapp"
-            href="https://wa.me/91{{ obj.contact_no }}"
-            target="_blank" rel="noopener">
-                💬 WhatsApp
-            </a>
-
+            <a class="cute-btn btn-call" href="tel:+91{{ obj.contact_no }}">Call</a>
+            <a class="cute-btn btn-wa" href="https://wa.me/91{{ obj.contact_no }}" target="_blank" rel="noopener">WhatsApp</a>
         {% endif %}
-
-        <a class="response-edit"
-        href="{% url opts|admin_urlname:'change' obj.pk %}">
-            ✏️ Edit 
-        </a>
-
+        <a class="cute-btn btn-edit" href="{% url opts|admin_urlname:'change' obj.pk %}">Edit</a>
     </footer>
 
-
-
 </article>
-
 {% empty %}
-
-<div class="response-empty">
-    No responses found.
-</div>
-
+<div class="cute-empty">No responses found. ✨</div>
 {% endfor %}
-
 </div>
-
 {% endblock %}
+
+
+
+
+
+
+
+
